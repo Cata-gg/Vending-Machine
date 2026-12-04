@@ -1,6 +1,7 @@
 ﻿using iQuest.VendingMachine.PresentationLayer;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace iQuest.VendingMachine.UseCases
@@ -22,7 +23,9 @@ namespace iQuest.VendingMachine.UseCases
 
         public void Execute()
         {
-            IEnumerable<Product> products = productRepository.GetAll();
+            IEnumerable<Product> products = productRepository.GetAll()
+                .Where(product => product.Quantity >= 1);
+
             shelfView.DisplayProducts(products);
         }
     }

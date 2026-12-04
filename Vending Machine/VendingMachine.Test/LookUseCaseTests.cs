@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace VendingMachine.Test
 {
@@ -99,18 +100,29 @@ namespace VendingMachine.Test
         }
 
         [TestMethod]
-        public void HavingOutOfStockProduct_WhenLookingAtProducts_ThenDisplaysProduct()
+        public void HavingInStockAndOutOfStockProducts_WhenLookingAtProducts_ThenDisplaysOnlyInStockProducts()
         {
-            List<Product> products = new List<Product>
+            Product availableProduct = new Product
             {
-                new Product
-                {
-                    ColumnId = 1,
-                    Name = "Cola",
-                    Price = 2.5,
-                    Quantity = 0
-                }
+                ColumnId = 1,
+                Name = "Cola",
+                Price = 2.5,
+                Quantity = 5
             };
+
+            Product unavailableProduct = new Product
+            {
+                ColumnId = 2,
+                Name = "Pepsi",
+                Price = 2.5,
+                Quantity = 0
+            };
+
+            List<Product> products = new List<Product>
+    {
+        availableProduct,
+        unavailableProduct
+    };
 
             repositoryMock
                 .Setup(r => r.GetAll())
@@ -123,13 +135,10 @@ namespace VendingMachine.Test
 
             useCase.Execute();
 
-            repositoryMock.Verify(
-                r => r.GetAll(),
-                Times.Once()
-            );
-
             shelfViewMock.Verify(
-                s => s.DisplayProducts(products),
+                s => s.DisplayProducts(It.Is<IEnumerable<Product>>(
+                    p => p.Count() == 1 &&
+                         p.First() == availableProduct)),
                 Times.Once()
             );
         }
