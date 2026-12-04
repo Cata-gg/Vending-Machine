@@ -9,7 +9,7 @@ namespace iQuest.VendingMachine.UseCases
     {
         private readonly IBuyView buyView;
         private readonly IProductRepository productRepository;
-        private readonly IPayment payment;
+        private readonly PaymentUseCase paymentUseCase;
         private readonly IAuthenticationService authenticationService;
 
         public string Name => "buy";
@@ -18,12 +18,12 @@ namespace iQuest.VendingMachine.UseCases
 
         public BuyUseCase(IBuyView buyView,
                           IProductRepository productRepository,
-                          IPayment payment,
+                          PaymentUseCase paymentUseCase,
                           IAuthenticationService authenticationService)
         {
             this.buyView = buyView ?? throw new ArgumentNullException(nameof(buyView));
             this.productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
-            this.payment = payment ?? throw new ArgumentNullException(nameof(payment));
+            this.paymentUseCase = paymentUseCase ?? throw new ArgumentNullException(nameof(paymentUseCase));
             this.authenticationService = authenticationService ?? throw new ArgumentNullException(nameof(authenticationService));
         }
 
@@ -45,7 +45,7 @@ namespace iQuest.VendingMachine.UseCases
                     throw new InsufficientStockException();
                 }
 
-                payment.Pay(product.ColumnId, (float)product.Price);
+                paymentUseCase.Execute((float)product.Price);
 
                 product.Quantity--;
 
@@ -63,6 +63,11 @@ namespace iQuest.VendingMachine.UseCases
             {
                 buyView.ShowError(ex.Message);
             }
+            catch (InvalidOperationException ex)
+            {
+                buyView.ShowError(ex.Message);
+            }
+
         }
     }
 }

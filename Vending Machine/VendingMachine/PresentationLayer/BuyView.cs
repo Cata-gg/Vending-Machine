@@ -1,4 +1,5 @@
 ﻿
+using iQuest.VendingMachine.Payment;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -34,6 +35,38 @@ namespace iQuest.VendingMachine.PresentationLayer
         public void ShowError(string message)
         {
             Console.WriteLine(message);
+        }
+
+        public int? AskForPaymentMethod(IEnumerable<PaymentMethod> paymentMethods)
+        {
+            Console.WriteLine("\nSelect payment method:");
+
+            foreach (PaymentMethod method in paymentMethods)
+            {
+                Console.WriteLine($"{method.Id}. {method.Name}");
+            }
+
+            Console.WriteLine("0. Cancel");
+
+            while (true)
+            {
+                Console.Write("Your choice: ");
+                string input = Console.ReadLine();
+
+                if (input == "0")
+                    return null;
+
+                if (int.TryParse(input, out int selectedId))
+                {
+                    foreach (PaymentMethod method in paymentMethods)
+                    {
+                        if (method.Id == selectedId)
+                            return selectedId;
+                    }
+                }
+
+                Console.WriteLine("Invalid selection. Try again.");
+            }
         }
     }
 }

@@ -1,10 +1,13 @@
-﻿using iQuest.VendingMachine;
+﻿
+using System;
+using System.Collections.Generic;
+using iQuest.VendingMachine;
 using iQuest.VendingMachine.Authentication;
+using iQuest.VendingMachine.Payment;
 using iQuest.VendingMachine.PresentationLayer;
 using iQuest.VendingMachine.UseCases;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using System;
 
 namespace VendingMachine.Test
 {
@@ -13,16 +16,43 @@ namespace VendingMachine.Test
     {
         private Mock<IBuyView> buyViewMock;
         private Mock<IProductRepository> repositoryMock;
-        private Mock<IPayment> paymentMock;
+        private Mock<IPaymentAlgorithm> paymentAlgorithmMock;
         private Mock<IAuthenticationService> authenticationMock;
+
+        private PaymentUseCase paymentUseCase;
 
         [TestInitialize]
         public void Setup()
         {
             buyViewMock = new Mock<IBuyView>();
             repositoryMock = new Mock<IProductRepository>();
-            paymentMock = new Mock<IPayment>();
+            paymentAlgorithmMock = new Mock<IPaymentAlgorithm>();
             authenticationMock = new Mock<IAuthenticationService>();
+
+            paymentAlgorithmMock
+                .SetupGet(x => x.Name)
+                .Returns("Cash");
+
+            buyViewMock
+                .Setup(x => x.AskForPaymentMethod(
+                    It.IsAny<IEnumerable<PaymentMethod>>()))
+                .Returns(1);
+
+            paymentUseCase = new PaymentUseCase(
+                buyViewMock.Object,
+                new List<IPaymentAlgorithm>
+                {
+                    paymentAlgorithmMock.Object
+                });
+        }
+
+        private BuyUseCase CreateBuyUseCase()
+        {
+            return new BuyUseCase(
+                buyViewMock.Object,
+                repositoryMock.Object,
+                paymentUseCase,
+                authenticationMock.Object);
         }
 
         [TestMethod]
@@ -32,16 +62,9 @@ namespace VendingMachine.Test
                 .Setup(x => x.IsUserAuthenticated)
                 .Returns(false);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
-            bool result = useCase.CanExecute;
-
-            Assert.IsTrue(result);
+            Assert.IsTrue(useCase.CanExecute);
         }
 
         [TestMethod]
@@ -51,16 +74,9 @@ namespace VendingMachine.Test
                 .Setup(x => x.IsUserAuthenticated)
                 .Returns(true);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
-            bool result = useCase.CanExecute;
-
-            Assert.IsFalse(result);
+            Assert.IsFalse(useCase.CanExecute);
         }
 
         [TestMethod]
@@ -82,24 +98,17 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(1))
                 .Returns(product);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
-            paymentMock.Verify(
-                x => x.Pay(1, 2.5f),
-                Times.Once()
-            );
+            paymentAlgorithmMock.Verify(
+                x => x.Run(2.5f),
+                Times.Once());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct("Cola"),
-                Times.Once()
-            );
+                Times.Once());
         }
 
         [TestMethod]
@@ -121,12 +130,7 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(1))
                 .Returns(product);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
@@ -152,29 +156,23 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(1))
                 .Returns(product);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
             buyViewMock.Verify(
-                x => x.ShowError(It.Is<string>(message => !string.IsNullOrWhiteSpace(message))),
-                Times.Once()
-            );
+                x => x.ShowError(
+                    It.Is<string>(message =>
+                        !string.IsNullOrWhiteSpace(message))),
+                Times.Once());
 
-            paymentMock.Verify(
-                x => x.Pay(It.IsAny<int>(), It.IsAny<float>()),
-                Times.Never()
-            );
+            paymentAlgorithmMock.Verify(
+                x => x.Run(It.IsAny<float>()),
+                Times.Never());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct(It.IsAny<string>()),
-                Times.Never()
-            );
+                Times.Never());
 
             Assert.AreEqual(0, product.Quantity);
         }
@@ -186,34 +184,27 @@ namespace VendingMachine.Test
                 .Setup(x => x.RequestProduct())
                 .Throws(new CancelException());
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
             buyViewMock.Verify(
-                x => x.ShowError(It.Is<string>(message => !string.IsNullOrWhiteSpace(message))),
-                Times.Once()
-            );
+                x => x.ShowError(
+                    It.Is<string>(message =>
+                        !string.IsNullOrWhiteSpace(message))),
+                Times.Once());
 
             repositoryMock.Verify(
                 x => x.GetByColumn(It.IsAny<int>()),
-                Times.Never()
-            );
+                Times.Never());
 
-            paymentMock.Verify(
-                x => x.Pay(It.IsAny<int>(), It.IsAny<float>()),
-                Times.Never()
-            );
+            paymentAlgorithmMock.Verify(
+                x => x.Run(It.IsAny<float>()),
+                Times.Never());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct(It.IsAny<string>()),
-                Times.Never()
-            );
+                Times.Never());
         }
 
         [TestMethod]
@@ -227,89 +218,78 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(99))
                 .Throws(new InvalidColumnException());
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
             buyViewMock.Verify(
-                x => x.ShowError(It.Is<string>(message => !string.IsNullOrWhiteSpace(message))),
-                Times.Once()
-            );
+                x => x.ShowError(
+                    It.Is<string>(message =>
+                        !string.IsNullOrWhiteSpace(message))),
+                Times.Once());
 
             repositoryMock.Verify(
                 x => x.GetByColumn(99),
-                Times.Once()
-            );
+                Times.Once());
 
-            paymentMock.Verify(
-                x => x.Pay(It.IsAny<int>(), It.IsAny<float>()),
-                Times.Never()
-            );
+            paymentAlgorithmMock.Verify(
+                x => x.Run(It.IsAny<float>()),
+                Times.Never());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct(It.IsAny<string>()),
-                Times.Never()
-            );
+                Times.Never());
         }
 
         [TestMethod]
         public void HavingNullBuyView_WhenCreatingBuyUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
-                BuyUseCase useCase = new BuyUseCase(
+                new BuyUseCase(
                     null,
                     repositoryMock.Object,
-                    paymentMock.Object,
-                    authenticationMock.Object
-                );
+                    paymentUseCase,
+                    authenticationMock.Object);
             });
         }
 
         [TestMethod]
         public void HavingNullProductRepository_WhenCreatingBuyUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
-                BuyUseCase useCase = new BuyUseCase(
+                new BuyUseCase(
                     buyViewMock.Object,
                     null,
-                    paymentMock.Object,
-                    authenticationMock.Object
-                );
+                    paymentUseCase,
+                    authenticationMock.Object);
             });
         }
 
         [TestMethod]
-        public void HavingNullPayment_WhenCreatingBuyUseCase_ThenThrowsArgumentNullException()
+        public void HavingNullPaymentUseCase_WhenCreatingBuyUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
-                BuyUseCase useCase = new BuyUseCase(
+                new BuyUseCase(
                     buyViewMock.Object,
                     repositoryMock.Object,
                     null,
-                    authenticationMock.Object
-                );
+                    authenticationMock.Object);
             });
         }
 
         [TestMethod]
         public void HavingNullAuthenticationService_WhenCreatingBuyUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
-                BuyUseCase useCase = new BuyUseCase(
+                new BuyUseCase(
                     buyViewMock.Object,
                     repositoryMock.Object,
-                    paymentMock.Object,
-                    null
-                );
+                    paymentUseCase,
+                    null);
             });
         }
 
@@ -332,23 +312,18 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(1))
                 .Returns(product);
 
-            paymentMock
-                .Setup(x => x.Pay(1, 2f))
+            paymentAlgorithmMock
+                .Setup(x => x.Run(2f))
                 .Throws(new Exception("Payment failed"));
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
-            Assert.ThrowsException<Exception>(() => useCase.Execute());
+            Assert.ThrowsExactly<Exception>(
+                () => useCase.Execute());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct(It.IsAny<string>()),
-                Times.Never()
-            );
+                Times.Never());
 
             Assert.AreEqual(5, product.Quantity);
         }
@@ -356,12 +331,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingBuyUseCase_WhenGettingName_ThenReturnsBuy()
         {
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             string result = useCase.Name;
 
@@ -371,12 +341,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingBuyUseCase_WhenGettingDescription_ThenReturnsCorrectDescription()
         {
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             string result = useCase.Description;
 
@@ -394,35 +359,27 @@ namespace VendingMachine.Test
                 .Setup(x => x.GetByColumn(99))
                 .Returns((Product)null);
 
-            BuyUseCase useCase = new BuyUseCase(
-                buyViewMock.Object,
-                repositoryMock.Object,
-                paymentMock.Object,
-                authenticationMock.Object
-            );
+            BuyUseCase useCase = CreateBuyUseCase();
 
             useCase.Execute();
 
             buyViewMock.Verify(
-                x => x.ShowError(It.Is<string>(message => !string.IsNullOrWhiteSpace(message))),
-                Times.Once()
-            );
+                x => x.ShowError(
+                    It.Is<string>(message =>
+                        !string.IsNullOrWhiteSpace(message))),
+                Times.Once());
 
             repositoryMock.Verify(
                 x => x.GetByColumn(99),
-                Times.Once()
-            );
+                Times.Once());
 
-            paymentMock.Verify(
-                x => x.Pay(It.IsAny<int>(), It.IsAny<float>()),
-                Times.Never()
-            );
+            paymentAlgorithmMock.Verify(
+                x => x.Run(It.IsAny<float>()),
+                Times.Never());
 
             buyViewMock.Verify(
                 x => x.DispenseProduct(It.IsAny<string>()),
-                Times.Never()
-            );
+                Times.Never());
         }
-
     }
 }
