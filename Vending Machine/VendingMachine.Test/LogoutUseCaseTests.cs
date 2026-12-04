@@ -74,7 +74,7 @@ namespace VendingMachine.Test
         {
             IAuthenticationService authenticationService = null;
 
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 LogoutUseCase useCase = new LogoutUseCase(authenticationService);
             });
