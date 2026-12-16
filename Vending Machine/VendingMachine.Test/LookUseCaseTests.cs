@@ -146,7 +146,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingNullShelfView_WhenCreatingLookUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 LookUseCase useCase = new LookUseCase(
                     null,
@@ -158,7 +158,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingNullRepository_WhenCreatingLookUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 LookUseCase useCase = new LookUseCase(
                     shelfViewMock.Object,

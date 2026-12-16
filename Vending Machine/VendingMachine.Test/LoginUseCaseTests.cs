@@ -80,7 +80,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingNullAuthenticationService_WhenCreatingLoginUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 LoginUseCase useCase = new LoginUseCase(
                     null,
@@ -92,7 +92,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingNullLoginView_WhenCreatingLoginUseCase_ThenThrowsArgumentNullException()
         {
-            Assert.ThrowsException<ArgumentNullException>(() =>
+            Assert.ThrowsExactly<ArgumentNullException>(() =>
             {
                 LoginUseCase useCase = new LoginUseCase(
                     authenticationMock.Object,

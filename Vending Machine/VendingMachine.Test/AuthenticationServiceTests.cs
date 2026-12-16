@@ -35,7 +35,7 @@ namespace VendingMachine.Test
         [TestMethod]
         public void HavingInvalidPassword_WhenLoggingIn_ThenThrowsInvalidPasswordException()
         {
-            Assert.ThrowsException<InvalidPasswordException>(() =>
+            Assert.ThrowsExactly<InvalidPasswordException>(() =>
             {
                 authenticationService.Login("wrongpassword");
             });

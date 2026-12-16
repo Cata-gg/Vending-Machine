@@ -1,4 +1,5 @@
-﻿
+﻿using System.Collections.Generic;
+using iQuest.VendingMachine.Payment;
 namespace iQuest.VendingMachine.PresentationLayer
 {
     internal interface IBuyView
@@ -8,5 +9,7 @@ namespace iQuest.VendingMachine.PresentationLayer
         void DispenseProduct(string productName);
 
         void ShowError(string message);
+
+        int? AskForPaymentMethod(IEnumerable<PaymentMethod> paymentMethods);
     }
 }
