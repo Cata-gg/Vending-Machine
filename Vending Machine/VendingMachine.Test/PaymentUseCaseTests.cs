@@ -27,13 +27,8 @@ namespace VendingMachine.Test
             cashPaymentMock = new Mock<IPaymentAlgorithm>();
             cardPaymentMock = new Mock<IPaymentAlgorithm>();
 
-            cashPaymentMock
-                .SetupGet(x => x.Name)
-                .Returns("Cash");
-
-            cardPaymentMock
-                .SetupGet(x => x.Name)
-                .Returns("Credit Card");
+            cashPaymentMock.SetupGet(x => x.Name).Returns("Cash");
+            cardPaymentMock.SetupGet(x => x.Name).Returns("Credit Card");
 
             paymentAlgorithms = new List<IPaymentAlgorithm>
             {
@@ -47,127 +42,93 @@ namespace VendingMachine.Test
         }
 
         [TestMethod]
-        public void HavingPaymentUseCase_WhenGettingName_ThenReturnsPayment()
-        {
-            Assert.AreEqual("payment", paymentUseCase.Name);
-        }
-
-        [TestMethod]
-        public void HavingPaymentUseCase_WhenGettingDescription_ThenReturnsCorrectDescription()
-        {
-            Assert.AreEqual("Process payment", paymentUseCase.Description);
-        }
-
-        [TestMethod]
-        public void HavingAvailablePaymentMethods_WhenCheckingCanExecute_ThenReturnsTrue()
-        {
-            Assert.IsTrue(paymentUseCase.CanExecute);
-        }
-
-        [TestMethod]
-        public void HavingNoPaymentMethods_WhenCheckingCanExecute_ThenReturnsFalse()
+        public void HavingNoPaymentMethods_WhenExecutingPayment_ThenThrowsInvalidOperationException()
         {
             PaymentUseCase useCase = new PaymentUseCase(
                 buyViewMock.Object,
                 new List<IPaymentAlgorithm>());
 
-            Assert.IsFalse(useCase.CanExecute);
+            Assert.ThrowsExactly<InvalidOperationException>(
+                () => useCase.Execute(10m));
+
+            buyViewMock.Verify(
+                x => x.AskForPaymentMethod(
+                    It.IsAny<IEnumerable<PaymentMethod>>()),
+                Times.Never());
         }
 
         [TestMethod]
         public void HavingNullBuyView_WhenCreatingPaymentUseCase_ThenThrowsArgumentNullException()
         {
             Assert.ThrowsExactly<ArgumentNullException>(() =>
-            {
-                new PaymentUseCase(null, paymentAlgorithms);
-            });
+                new PaymentUseCase(null, paymentAlgorithms));
         }
 
         [TestMethod]
         public void HavingNullPaymentAlgorithms_WhenCreatingPaymentUseCase_ThenThrowsArgumentNullException()
         {
             Assert.ThrowsExactly<ArgumentNullException>(() =>
-            {
-                new PaymentUseCase(buyViewMock.Object, null);
-            });
+                new PaymentUseCase(buyViewMock.Object, null));
         }
 
         [TestMethod]
         public void HavingCashSelected_WhenExecutingPayment_ThenRunsCashPayment()
         {
-            buyViewMock
-                .Setup(x => x.AskForPaymentMethod(
-                    It.IsAny<IEnumerable<PaymentMethod>>()))
+            buyViewMock.Setup(x => x.AskForPaymentMethod(
+                It.IsAny<IEnumerable<PaymentMethod>>()))
                 .Returns(1);
 
-            paymentUseCase.Execute(10f);
+            paymentUseCase.Execute(10m);
 
-            cashPaymentMock.Verify(
-                x => x.Run(10f),
-                Times.Once());
-
+            cashPaymentMock.Verify(x => x.Run(10m), Times.Once());
             cardPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
         }
 
         [TestMethod]
         public void HavingCardSelected_WhenExecutingPayment_ThenRunsCardPayment()
         {
-            buyViewMock
-                .Setup(x => x.AskForPaymentMethod(
-                    It.IsAny<IEnumerable<PaymentMethod>>()))
+            buyViewMock.Setup(x => x.AskForPaymentMethod(
+                It.IsAny<IEnumerable<PaymentMethod>>()))
                 .Returns(2);
 
-            paymentUseCase.Execute(10f);
+            paymentUseCase.Execute(10m);
 
-            cardPaymentMock.Verify(
-                x => x.Run(10f),
-                Times.Once());
-
+            cardPaymentMock.Verify(x => x.Run(10m), Times.Once());
             cashPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
         }
 
         [TestMethod]
         public void HavingCancelledPayment_WhenExecutingPayment_ThenThrowsCancelException()
         {
-            buyViewMock
-                .Setup(x => x.AskForPaymentMethod(
-                    It.IsAny<IEnumerable<PaymentMethod>>()))
+            buyViewMock.Setup(x => x.AskForPaymentMethod(
+                It.IsAny<IEnumerable<PaymentMethod>>()))
                 .Returns((int?)null);
 
             Assert.ThrowsExactly<CancelException>(
-                () => paymentUseCase.Execute(10f));
+                () => paymentUseCase.Execute(10m));
 
             cashPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
-
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
             cardPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
         }
 
         [TestMethod]
         public void HavingInvalidPaymentMethod_WhenExecutingPayment_ThenThrowsInvalidOperationException()
         {
-            buyViewMock
-                .Setup(x => x.AskForPaymentMethod(
-                    It.IsAny<IEnumerable<PaymentMethod>>()))
+            buyViewMock.Setup(x => x.AskForPaymentMethod(
+                It.IsAny<IEnumerable<PaymentMethod>>()))
                 .Returns(3);
 
             Assert.ThrowsExactly<InvalidOperationException>(
-                () => paymentUseCase.Execute(10f));
+                () => paymentUseCase.Execute(10m));
 
             cashPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
-
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
             cardPaymentMock.Verify(
-                x => x.Run(It.IsAny<float>()),
-                Times.Never());
+                x => x.Run(It.IsAny<decimal>()), Times.Never());
         }
     }
 }

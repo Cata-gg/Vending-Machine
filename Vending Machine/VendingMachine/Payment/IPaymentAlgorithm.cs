@@ -3,6 +3,6 @@
     internal interface IPaymentAlgorithm
     {
         string Name { get; }
-        void Run(float price);
+        void Run(decimal price);
     }
 }

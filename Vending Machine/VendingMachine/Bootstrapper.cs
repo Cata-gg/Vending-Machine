@@ -24,14 +24,11 @@ namespace iQuest.VendingMachine
             AuthenticationService authenticationService = new AuthenticationService();
             ProductRepository productRepository = new ProductRepository();
 
-            CashPaymentTerminal cashTerminal = new CashPaymentTerminal();
-            CardPaymentTerminal cardTerminal = new CardPaymentTerminal();
-
             List<IPaymentAlgorithm> paymentAlgorithms =
                 new List<IPaymentAlgorithm>
                 {
-                    new CashPayment(cashTerminal),
-                    new CardPayment(cardTerminal)
+                    new CashPayment(new CashPaymentView()),
+                    new CardPayment(new CardPaymentView())
                 };
             PaymentUseCase paymentUseCase =
                 new PaymentUseCase(buyView, paymentAlgorithms);

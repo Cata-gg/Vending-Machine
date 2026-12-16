@@ -2,7 +2,7 @@
 using System;
 using iQuest.VendingMachine.PresentationLayer;
 using iQuest.VendingMachine.Authentication;
-
+using iQuest.VendingMachine.Payment;
 namespace iQuest.VendingMachine.UseCases
 {
     internal class BuyUseCase : IUseCase
@@ -45,7 +45,7 @@ namespace iQuest.VendingMachine.UseCases
                     throw new InsufficientStockException();
                 }
 
-                paymentUseCase.Execute((float)product.Price);
+                paymentUseCase.Execute((decimal)product.Price);
 
                 product.Quantity--;
 
@@ -63,7 +63,7 @@ namespace iQuest.VendingMachine.UseCases
             {
                 buyView.ShowError(ex.Message);
             }
-            catch (InvalidOperationException ex)
+            catch (PaymentException ex)
             {
                 buyView.ShowError(ex.Message);
             }

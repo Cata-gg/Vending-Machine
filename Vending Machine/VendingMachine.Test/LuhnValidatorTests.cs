@@ -72,5 +72,29 @@ namespace VendingMachine.Test
 
             Assert.IsTrue(result);
         }
+
+        [TestMethod]
+        public void HavingZeroAsCardNumber_WhenValidating_ThenReturnsFalse()
+        {
+            Assert.IsFalse(LuhnValidator.IsValid("0"));
+        }
+
+        [TestMethod]
+        public void HavingValidCardNumberWithSpaces_WhenValidating_ThenReturnsTrue()
+        {
+            Assert.IsTrue(LuhnValidator.IsValid("7992 7398 713"));
+        }
+
+        [TestMethod]
+        public void HavingCardNumberShorterThan12Digits_WhenValidating_ThenReturnsFalse()
+        {
+            Assert.IsFalse(LuhnValidator.IsValid("12345678901"));
+        }
+
+        [TestMethod]
+        public void HavingCardNumberLongerThan19Digits_WhenValidating_ThenReturnsFalse()
+        {
+            Assert.IsFalse(LuhnValidator.IsValid("12345678901234567890"));
+        }
     }
 }

@@ -1,31 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+using System;
+using iQuest.VendingMachine.PresentationLayer;
 
 namespace iQuest.VendingMachine.Payment
 {
     internal class CardPayment : IPaymentAlgorithm
     {
-        private readonly CardPaymentTerminal terminal;
+        private readonly ICardPaymentView view;
 
         public string Name => "Credit Card";
 
-        public CardPayment(CardPaymentTerminal terminal)
+        public CardPayment(ICardPaymentView view)
         {
-            this.terminal = terminal
-                ?? throw new ArgumentNullException(nameof(terminal));
+            this.view = view
+                ?? throw new ArgumentNullException(nameof(view));
         }
 
-        public void Run(float price)
-        {
-            string cardNumber = terminal.AskForCardNumber();
 
-            if (!LuhnValidator.IsValid(cardNumber))
+
+        public void Run(decimal price)
+        {
+            while (true)
             {
-                throw new InvalidOperationException("Invalid card number!");
-            }
+                string cardNumber = view.AskForCardNumber();
 
-            Console.WriteLine($"Payment successful: {price:F2} lei");
+                if (string.IsNullOrWhiteSpace(cardNumber))
+                    throw new CancelException();
+
+                if (!LuhnValidator.IsValid(cardNumber))
+                {
+                    view.DisplayInvalidCardNumber();
+                    continue;
+                }
+
+                view.DisplayPaymentSuccessful(price);
+                return;
+            }
         }
+
+
     }
 }

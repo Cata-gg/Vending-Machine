@@ -103,7 +103,7 @@ namespace VendingMachine.Test
             useCase.Execute();
 
             paymentAlgorithmMock.Verify(
-                x => x.Run(2.5f),
+                x => x.Run(2.5m),
                 Times.Once());
 
             buyViewMock.Verify(
@@ -167,7 +167,7 @@ namespace VendingMachine.Test
                 Times.Once());
 
             paymentAlgorithmMock.Verify(
-                x => x.Run(It.IsAny<float>()),
+                x => x.Run(It.IsAny<decimal>()),
                 Times.Never());
 
             buyViewMock.Verify(
@@ -199,7 +199,7 @@ namespace VendingMachine.Test
                 Times.Never());
 
             paymentAlgorithmMock.Verify(
-                x => x.Run(It.IsAny<float>()),
+                x => x.Run(It.IsAny<decimal>()),
                 Times.Never());
 
             buyViewMock.Verify(
@@ -233,7 +233,7 @@ namespace VendingMachine.Test
                 Times.Once());
 
             paymentAlgorithmMock.Verify(
-                x => x.Run(It.IsAny<float>()),
+                x => x.Run(It.IsAny<decimal>()),
                 Times.Never());
 
             buyViewMock.Verify(
@@ -313,7 +313,7 @@ namespace VendingMachine.Test
                 .Returns(product);
 
             paymentAlgorithmMock
-                .Setup(x => x.Run(2f))
+                .Setup(x => x.Run(2m))
                 .Throws(new Exception("Payment failed"));
 
             BuyUseCase useCase = CreateBuyUseCase();
@@ -374,7 +374,7 @@ namespace VendingMachine.Test
                 Times.Once());
 
             paymentAlgorithmMock.Verify(
-                x => x.Run(It.IsAny<float>()),
+                x => x.Run(It.IsAny<decimal>()),
                 Times.Never());
 
             buyViewMock.Verify(

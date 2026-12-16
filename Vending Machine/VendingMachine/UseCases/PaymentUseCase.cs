@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using iQuest.VendingMachine.Payment;
 using iQuest.VendingMachine.PresentationLayer;
@@ -9,12 +10,6 @@ namespace iQuest.VendingMachine.UseCases
     {
         private readonly List<IPaymentAlgorithm> paymentAlgorithms;
         private readonly IBuyView buyView;
-
-        public string Name => "payment";
-
-        public string Description => "Process payment";
-
-        public bool CanExecute => paymentAlgorithms.Count > 0;
 
         public PaymentUseCase(
             IBuyView buyView,
@@ -27,9 +22,9 @@ namespace iQuest.VendingMachine.UseCases
                 ?? throw new ArgumentNullException(nameof(paymentAlgorithms));
         }
 
-        public void Execute(float price)
+        public void Execute(decimal price)
         {
-            if (!CanExecute)
+            if (paymentAlgorithms.Count == 0)
                 throw new InvalidOperationException(
                     "No payment methods available.");
 

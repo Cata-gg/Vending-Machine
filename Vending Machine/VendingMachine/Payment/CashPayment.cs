@@ -1,49 +1,96 @@
-﻿using System;
+﻿
+using System;
 using iQuest.VendingMachine;
+using iQuest.VendingMachine.PresentationLayer;
 
 namespace iQuest.VendingMachine.Payment
 {
     internal class CashPayment : IPaymentAlgorithm
     {
-        private readonly CashPaymentTerminal terminal;
+        private readonly ICashPaymentView view;
+
+        private readonly (decimal Value, string Name)[] denominations =
+        {
+            (500m, "500 lei"),
+            (200m, "200 lei"),
+            (100m, "100 lei"),
+            (50m, "50 lei"),
+            (10m, "10 lei"),
+            (5m, "5 lei"),
+            (1m, "1 leu"),
+            (0.50m, "50 bani"),
+            (0.10m, "10 bani"),
+            (0.05m, "5 bani"),
+            (0.01m, "1 ban")
+        };
 
         public string Name => "Cash";
 
-        public CashPayment(CashPaymentTerminal terminal)
+        public CashPayment(ICashPaymentView view)
         {
-            this.terminal = terminal
-                ?? throw new ArgumentNullException(nameof(terminal));
+            this.view = view
+                ?? throw new ArgumentNullException(nameof(view));
         }
 
-        public void Run(float price)
+        public void Run(decimal price)
         {
-            float insertedMoney = 0;
+            decimal insertedMoney = 0;
 
-            Console.WriteLine($"Amount to pay: {price:F2} lei");
+            view.DisplayAmountToPay(price);
 
             while (insertedMoney < price)
             {
-                float? money = terminal.AskForMoney();
+                decimal? money = view.AskForMoney();
 
                 if (money == null)
                 {
                     if (insertedMoney > 0)
-                        terminal.GiveBackChange(insertedMoney);
+                        ReturnChange(insertedMoney);
 
                     throw new CancelException();
                 }
 
+                if (!IsValidDenomination(money.Value))
+                    throw new InvalidOperationException("Invalid denomination.");
+
                 insertedMoney += money.Value;
 
-                Console.WriteLine($"Inserted: {insertedMoney:F2} lei");
+                view.DisplayInsertedAmount(insertedMoney);
             }
 
-            float change = insertedMoney - price;
+            decimal change = insertedMoney - price;
 
             if (change > 0)
-                terminal.GiveBackChange(change);
+                ReturnChange(change);
 
-            Console.WriteLine("Cash payment successful!");
+            view.DisplayPaymentSuccessful();
+        }
+
+        private bool IsValidDenomination(decimal money)
+        {
+            foreach (var denomination in denominations)
+            {
+                if (denomination.Value == money)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void ReturnChange(decimal amount)
+        {
+            decimal remaining = amount;
+
+            foreach (var denomination in denominations)
+            {
+                int count = (int)(remaining / denomination.Value);
+
+                if (count > 0)
+                {
+                    view.DisplayChange(count, denomination.Name);
+                    remaining -= count * denomination.Value;
+                }
+            }
         }
     }
 }

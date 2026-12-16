@@ -1,169 +1,120 @@
 ﻿
-using System;
-using System.IO;
 using iQuest.VendingMachine;
 using iQuest.VendingMachine.Payment;
+using iQuest.VendingMachine.PresentationLayer;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using System.Globalization;
 
 namespace VendingMachine.Test
 {
     [TestClass]
-    [DoNotParallelize]
     public class CashPaymentTests
     {
+        private Mock<ICashPaymentView> viewMock;
+        private CashPayment payment;
+
+        private CultureInfo originalCulture;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            originalCulture = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+            viewMock = new Mock<ICashPaymentView>();
+            payment = new CashPayment(viewMock.Object);
+        }
+
+        [TestCleanup]
+        public void Cleanup()
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+        }
+
         [TestMethod]
         public void HavingExactAmount_WhenPayingCash_ThenPaymentSucceeds()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock.SetupSequence(x => x.AskForMoney())
+                .Returns(1m)
+                .Returns(1m);
 
-            try
-            {
-                Console.SetIn(new StringReader("1\n1\n"));
+            payment.Run(2m);
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
+            viewMock.Verify(
+                x => x.DisplayAmountToPay(2m), Times.Once());
 
-                CashPayment payment =
-                    new CashPayment(new CashPaymentTerminal());
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(), Times.Once());
 
-                payment.Run(2f);
-
-                Assert.IsTrue(
-                    output.ToString().Contains("Cash payment successful"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayChange(
+                    It.IsAny<int>(), It.IsAny<string>()), Times.Never());
         }
 
         [TestMethod]
         public void HavingExtraMoney_WhenPayingCash_ThenReturnsChange()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock.Setup(x => x.AskForMoney()).Returns(10m);
 
-            try
-            {
-                Console.SetIn(new StringReader("10\n"));
+            payment.Run(7m);
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
+            viewMock.Verify(
+                x => x.DisplayChange(3, "1 leu"), Times.Once());
 
-                CashPayment payment =
-                    new CashPayment(new CashPaymentTerminal());
-
-                payment.Run(7f);
-
-                Assert.IsTrue(
-                    output.ToString().Contains("Returning 3.00 lei"));
-
-                Assert.IsTrue(
-                    output.ToString().Contains("3 x 1 leu"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(), Times.Once());
         }
 
         [TestMethod]
         public void HavingCancelledPayment_WhenMoneyWasInserted_ThenReturnsAllMoney()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock.SetupSequence(x => x.AskForMoney())
+                .Returns(1m)
+                .Returns((decimal?)null);
 
-            try
-            {
-                Console.SetIn(new StringReader("1\ncancel\n"));
+            Assert.ThrowsExactly<CancelException>(
+                () => payment.Run(5m));
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
+            viewMock.Verify(
+                x => x.DisplayChange(1, "1 leu"), Times.Once());
 
-                CashPayment payment =
-                    new CashPayment(new CashPaymentTerminal());
-
-                Assert.ThrowsExactly<CancelException>(
-                    () => payment.Run(5f));
-
-                Assert.IsTrue(
-                    output.ToString().Contains("Returning 1.00 lei"));
-
-                Assert.IsTrue(
-                    output.ToString().Contains("1 x 1 leu"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(), Times.Never());
         }
 
         [TestMethod]
-        public void HavingInvalidDenomination_WhenInsertingMoney_ThenRejectsIt()
+        public void HavingCancelledPayment_WhenNoMoneyWasInserted_ThenDoesNotReturnChange()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock.Setup(x => x.AskForMoney())
+                .Returns((decimal?)null);
 
-            try
-            {
-                Console.SetIn(new StringReader("3\n1\n1\n"));
+            Assert.ThrowsExactly<CancelException>(
+                () => payment.Run(5m));
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
-
-                CashPayment payment =
-                    new CashPayment(new CashPaymentTerminal());
-
-                payment.Run(2f);
-
-                Assert.IsTrue(
-                    output.ToString().Contains(
-                        "Invalid coin/banknote denomination!"));
-
-                Assert.IsTrue(
-                    output.ToString().Contains("Cash payment successful"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayChange(
+                    It.IsAny<int>(), It.IsAny<string>()), Times.Never());
         }
 
         [TestMethod]
-        public void HavingFractionalChange_WhenPayingCash_ThenReturnsRealCoins()
+        public void HavingFractionalChange_WhenPayingCash_ThenReturnsExactChange()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock.Setup(x => x.AskForMoney()).Returns(10m);
 
-            try
-            {
-                Console.SetIn(new StringReader("10\n"));
+            payment.Run(9.34m);
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
+            viewMock.Verify(
+                x => x.DisplayChange(1, "50 bani"), Times.Once());
 
-                CashPayment payment =
-                    new CashPayment(new CashPaymentTerminal());
+            viewMock.Verify(
+                x => x.DisplayChange(1, "10 bani"), Times.Once());
 
-                payment.Run(9.34f);
+            viewMock.Verify(
+                x => x.DisplayChange(1, "5 bani"), Times.Once());
 
-                string result = output.ToString();
-
-                Assert.IsTrue(result.Contains("1 x 50 bani"));
-                Assert.IsTrue(result.Contains("1 x 10 bani"));
-                Assert.IsTrue(result.Contains("1 x 5 bani"));
-                Assert.IsTrue(result.Contains("1 x 1 ban"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayChange(1, "1 ban"), Times.Once());
         }
     }
 }

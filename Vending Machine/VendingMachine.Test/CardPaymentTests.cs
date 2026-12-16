@@ -1,87 +1,106 @@
 ﻿
-using System;
-using System.IO;
+using iQuest.VendingMachine;
 using iQuest.VendingMachine.Payment;
+using iQuest.VendingMachine.PresentationLayer;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 
 namespace VendingMachine.Test
 {
     [TestClass]
-    [DoNotParallelize]
     public class CardPaymentTests
     {
+        private Mock<ICardPaymentView> viewMock;
+        private CardPayment payment;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            viewMock = new Mock<ICardPaymentView>();
+            payment = new CardPayment(viewMock.Object);
+        }
+
         [TestMethod]
         public void HavingValidCardNumber_WhenPayingByCard_ThenPaymentSucceeds()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock
+                .Setup(x => x.AskForCardNumber())
+                .Returns("79927398713");
 
-            try
-            {
-                Console.SetIn(new StringReader("79927398713"));
+            payment.Run(10m);
 
-                StringWriter output = new StringWriter();
-                Console.SetOut(output);
-
-                CardPayment payment =
-                    new CardPayment(new CardPaymentTerminal());
-
-                payment.Run(10f);
-
-                Assert.IsTrue(
-                    output.ToString().Contains("Payment successful"));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(10m),
+                Times.Once());
         }
 
         [TestMethod]
-        public void HavingInvalidCardNumber_WhenPayingByCard_ThenThrowsInvalidOperationException()
+        public void HavingInvalidCardNumber_WhenRetrying_ThenPaymentSucceeds()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock
+                .SetupSequence(x => x.AskForCardNumber())
+                .Returns("79927398714")
+                .Returns("79927398713");
 
-            try
-            {
-                Console.SetIn(new StringReader("79927398714"));
+            payment.Run(10m);
 
-                CardPayment payment =
-                    new CardPayment(new CardPaymentTerminal());
+            viewMock.Verify(
+                x => x.DisplayInvalidCardNumber(),
+                Times.Once());
 
-                Assert.ThrowsExactly<InvalidOperationException>(
-                    () => payment.Run(10f));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(10m),
+                Times.Once());
         }
 
         [TestMethod]
-        public void HavingEmptyCardNumber_WhenPayingByCard_ThenThrowsInvalidOperationException()
+        public void HavingEmptyCardNumber_WhenPayingByCard_ThenThrowsCancelException()
         {
-            TextReader originalInput = Console.In;
-            TextWriter originalOutput = Console.Out;
+            viewMock
+                .Setup(x => x.AskForCardNumber())
+                .Returns("");
 
-            try
-            {
-                Console.SetIn(new StringReader(""));
+            Assert.ThrowsExactly<CancelException>(
+                () => payment.Run(10m));
 
-                CardPayment payment =
-                    new CardPayment(new CardPaymentTerminal());
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(It.IsAny<decimal>()),
+                Times.Never());
+        }
 
-                Assert.ThrowsExactly<InvalidOperationException>(
-                    () => payment.Run(10f));
-            }
-            finally
-            {
-                Console.SetIn(originalInput);
-                Console.SetOut(originalOutput);
-            }
+        [TestMethod]
+        public void HavingWhitespaceCardNumber_WhenPayingByCard_ThenThrowsCancelException()
+        {
+            viewMock
+                .Setup(x => x.AskForCardNumber())
+                .Returns("   ");
+
+            Assert.ThrowsExactly<CancelException>(
+                () => payment.Run(10m));
+
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(It.IsAny<decimal>()),
+                Times.Never());
+        }
+
+        [TestMethod]
+        public void HavingInvalidCardNumber_WhenCancelling_ThenThrowsCancelException()
+        {
+            viewMock
+                .SetupSequence(x => x.AskForCardNumber())
+                .Returns("79927398714")
+                .Returns("");
+
+            Assert.ThrowsExactly<CancelException>(
+                () => payment.Run(10m));
+
+            viewMock.Verify(
+                x => x.DisplayInvalidCardNumber(),
+                Times.Once());
+
+            viewMock.Verify(
+                x => x.DisplayPaymentSuccessful(It.IsAny<decimal>()),
+                Times.Never());
         }
     }
 }

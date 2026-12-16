@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Linq;
 
 namespace iQuest.VendingMachine.Payment
 {
@@ -11,14 +12,20 @@ namespace iQuest.VendingMachine.Payment
             if (string.IsNullOrWhiteSpace(cardNumber))
                 return false;
 
+            cardNumber = new string(
+                cardNumber.Where(c => !char.IsWhiteSpace(c)).ToArray());
+
+            if (cardNumber.Length < 12 || cardNumber.Length > 19)
+                return false;
+
+            if (!cardNumber.All(char.IsDigit))
+                return false;
+
             int sum = 0;
             bool doubleDigit = false;
 
             for (int i = cardNumber.Length - 1; i >= 0; i--)
             {
-                if (cardNumber[i] < '0' || cardNumber[i] > '9')
-                    return false;
-
                 int digit = cardNumber[i] - '0';
 
                 if (doubleDigit)
