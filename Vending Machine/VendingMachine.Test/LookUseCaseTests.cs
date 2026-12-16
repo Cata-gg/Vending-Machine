@@ -1,12 +1,14 @@
 
-using iQuest.VendingMachine;
-using iQuest.VendingMachine.PresentationLayer;
-using iQuest.VendingMachine.UseCases;
+using VendingMachine;
+using VendingMachine.Presentation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VendingMachine.Business.Interfaces;
+using VendingMachine.Business.Models;
+using VendingMachine.Business.UseCases;
 
 namespace VendingMachine.Test
 {
@@ -45,7 +47,7 @@ namespace VendingMachine.Test
                 {
                     ColumnId = 1,
                     Name = "Cola",
-                    Price = 2.5,
+                    Price = 2.5m,
                     Quantity = 5
                 }
             };
@@ -106,7 +108,7 @@ namespace VendingMachine.Test
             {
                 ColumnId = 1,
                 Name = "Cola",
-                Price = 2.5,
+                Price = 2.5m,
                 Quantity = 5
             };
 
@@ -114,7 +116,7 @@ namespace VendingMachine.Test
             {
                 ColumnId = 2,
                 Name = "Pepsi",
-                Price = 2.5,
+                Price = 2.5m,
                 Quantity = 0
             };
 

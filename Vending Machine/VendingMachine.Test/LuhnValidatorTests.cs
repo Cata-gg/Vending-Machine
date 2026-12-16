@@ -1,7 +1,6 @@
 ﻿
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using iQuest.VendingMachine.Payment;
-
+using VendingMachine.Business.Payment;
 namespace VendingMachine.Test
 {
     [TestClass]
