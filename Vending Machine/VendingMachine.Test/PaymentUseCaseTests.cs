@@ -8,6 +8,7 @@ using Moq;
 using VendingMachine.Business.Exceptions;
 using VendingMachine.Business.Interfaces;
 using VendingMachine.Business.Payment;
+using VendingMachine.Business.UseCases;
 
 namespace VendingMachine.Test
 {

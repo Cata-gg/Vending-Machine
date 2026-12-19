@@ -4,6 +4,7 @@ using VendingMachine.Business.Models;
 using VendingMachine.Business.Interfaces;
 using VendingMachine.Business.Payment;
 using VendingMachine.Business.Exceptions;
+
 namespace VendingMachine.Business.UseCases
 {
     public class BuyUseCase : IUseCase
@@ -17,10 +18,11 @@ namespace VendingMachine.Business.UseCases
         public string Description => "Buy a product";
         public bool CanExecute => !authenticationService.IsUserAuthenticated;
 
-        public BuyUseCase(IBuyView buyView,
-                          IProductRepository productRepository,
-                          PaymentUseCase paymentUseCase,
-                          IAuthenticationService authenticationService)
+        public BuyUseCase(
+            IBuyView buyView,
+            IProductRepository productRepository,
+            PaymentUseCase paymentUseCase,
+            IAuthenticationService authenticationService)
         {
             this.buyView = buyView ?? throw new ArgumentNullException(nameof(buyView));
             this.productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
@@ -34,7 +36,7 @@ namespace VendingMachine.Business.UseCases
             {
                 int column = buyView.RequestProduct();
 
-                Product product = productRepository.GetByColumn(column);           
+                Product product = productRepository.GetByColumn(column);
 
                 if (product.Quantity == 0)
                 {
@@ -65,7 +67,6 @@ namespace VendingMachine.Business.UseCases
             {
                 buyView.ShowError(ex.Message);
             }
-
         }
     }
 }

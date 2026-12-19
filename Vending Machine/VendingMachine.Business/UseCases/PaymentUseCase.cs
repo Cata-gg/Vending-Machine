@@ -1,18 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
-using VendingMachine.Business.Models;
-using VendingMachine.Business.Interfaces;
 using VendingMachine.Business.Exceptions;
-namespace VendingMachine.Business.Payment
+using VendingMachine.Business.Interfaces;
+using VendingMachine.Business.Payment;
+
+namespace VendingMachine.Business.UseCases
 {
     public class PaymentUseCase
     {
-        private readonly List<IPaymentAlgorithm> paymentAlgorithms;
+        private readonly IReadOnlyList<IPaymentAlgorithm> paymentAlgorithms;
         private readonly IBuyView buyView;
 
         public PaymentUseCase(
             IBuyView buyView,
-            List<IPaymentAlgorithm> paymentAlgorithms)
+            IReadOnlyList<IPaymentAlgorithm> paymentAlgorithms)
         {
             this.buyView = buyView
                 ?? throw new ArgumentNullException(nameof(buyView));
@@ -31,7 +32,9 @@ namespace VendingMachine.Business.Payment
 
             for (int i = 0; i < paymentAlgorithms.Count; i++)
             {
-                methods.Add(new PaymentMethod(i + 1, paymentAlgorithms[i].Name));
+                methods.Add(new PaymentMethod(
+                    i + 1,
+                    paymentAlgorithms[i].Name));
             }
 
             int? selectedId = buyView.AskForPaymentMethod(methods);
