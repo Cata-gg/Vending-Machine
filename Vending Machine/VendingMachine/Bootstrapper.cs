@@ -1,15 +1,14 @@
 ﻿
-using VendingMachine.Presentation.PresentationLayer;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using VendingMachine.Business.Authentication;
 using VendingMachine.Business.Interfaces;
 using VendingMachine.Business.Payment;
 using VendingMachine.Business.UseCases;
-using VendingMachine.DataAccess.InMemory;
 using VendingMachine.DataAccess.LiteDB;
-using VendingMachine.DataAccess.MySQL;
 using VendingMachine.Presentation;
+using VendingMachine.Presentation.PresentationLayer;
 
 namespace VendingMachine
 {
@@ -21,6 +20,11 @@ namespace VendingMachine
 
             try
             {
+                DatabaseInitializer initializer =
+                    new DatabaseInitializer(repository);
+
+                initializer.Initialize();
+
                 VendingMachineApplication vendingMachineApplication =
                     BuildApplication(repository);
 
@@ -32,7 +36,8 @@ namespace VendingMachine
             }
         }
 
-        private static VendingMachineApplication BuildApplication(IProductRepository productRepository)
+        private static VendingMachineApplication BuildApplication(
+            IProductRepository productRepository)
         {
             MainView mainView = new MainView();
             ShelfView shelfView = new ShelfView();
@@ -55,11 +60,8 @@ namespace VendingMachine
             List<IUseCase> useCases = new List<IUseCase>
             {
                 new LookUseCase(shelfView, productRepository),
-
                 new LoginUseCase(authenticationService, loginView),
-
                 new LogoutUseCase(authenticationService),
-
                 new BuyUseCase(
                     buyView,
                     productRepository,
@@ -69,25 +71,16 @@ namespace VendingMachine
 
             return new VendingMachineApplication(useCases, mainView);
         }
+
         private static IProductRepository CreateProductRepository()
         {
-            string repositoryType = "LiteDB";
+            string connectionString =
+                ConfigurationManager.ConnectionStrings["LiteDB"]
+                ?.ConnectionString
+                ?? throw new InvalidOperationException(
+                    "LiteDB connection string is missing from App.config.");
 
-            switch (repositoryType)
-            {
-                case "InMemory":
-                    return new InMemoryProductRepository();
-
-                case "LiteDB":
-                    return new LiteDbProductRepository();
-
-                case "MySQL":
-                    return new MySqlProductRepository();
-
-                default:
-                    throw new InvalidOperationException(
-                        "Unknown repository type.");
-            }
+            return new LiteDbProductRepository(connectionString);
         }
     }
 }

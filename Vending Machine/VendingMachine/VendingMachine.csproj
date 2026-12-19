@@ -14,8 +14,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.8" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\VendingMachine.Business\VendingMachine.Business.csproj" />
-		<ProjectReference Include="..\VendingMachine.DataAccess\VendingMachine.DataAccess.csproj" />
+		<ProjectReference Include="..\VendingMachine.DataAccess.LiteDb\VendingMachine.DataAccess.LiteDb.csproj" />
 		<ProjectReference Include="..\VendingMachine.Presentation\VendingMachine.Presentation.csproj" />
 	</ItemGroup>
 
