@@ -1,10 +1,12 @@
 ﻿
-using iQuest.VendingMachine;
-using iQuest.VendingMachine.Payment;
-using iQuest.VendingMachine.PresentationLayer;
+using VendingMachine;
+using VendingMachine.Presentation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using System.Globalization;
+using VendingMachine.Business.Exceptions;
+using VendingMachine.Business.Interfaces;
+using VendingMachine.Business.Payment;
 
 namespace VendingMachine.Test
 {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace iQuest.VendingMachine
+namespace VendingMachine
 {
     internal class Program
     {

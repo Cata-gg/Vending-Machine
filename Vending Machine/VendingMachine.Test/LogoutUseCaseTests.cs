@@ -1,9 +1,9 @@
 ﻿
-using iQuest.VendingMachine.Authentication;
-using iQuest.VendingMachine.UseCases;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using System;
+using VendingMachine.Business.Interfaces;
+using VendingMachine.Business.UseCases;
 
 namespace VendingMachine.Test
 {

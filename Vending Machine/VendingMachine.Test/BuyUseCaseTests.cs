@@ -1,13 +1,15 @@
 ﻿
 using System;
 using System.Collections.Generic;
-using iQuest.VendingMachine;
-using iQuest.VendingMachine.Authentication;
-using iQuest.VendingMachine.Payment;
-using iQuest.VendingMachine.PresentationLayer;
-using iQuest.VendingMachine.UseCases;
+using VendingMachine;
+using VendingMachine.Presentation;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using VendingMachine.Business.Exceptions;
+using VendingMachine.Business.Interfaces;
+using VendingMachine.Business.Models;
+using VendingMachine.Business.Payment;
+using VendingMachine.Business.UseCases;
 
 namespace VendingMachine.Test
 {
@@ -86,7 +88,7 @@ namespace VendingMachine.Test
             {
                 ColumnId = 1,
                 Name = "Cola",
-                Price = 2.5,
+                Price = 2.5m,
                 Quantity = 5
             };
 
@@ -135,6 +137,11 @@ namespace VendingMachine.Test
             useCase.Execute();
 
             Assert.AreEqual(4, product.Quantity);
+
+            repositoryMock.Verify(
+                x => x.Update(It.Is<Product>(
+                    p => p.ColumnId == 1 && p.Quantity == 4)),
+                Times.Once());
         }
 
         [TestMethod]
@@ -144,7 +151,7 @@ namespace VendingMachine.Test
             {
                 ColumnId = 1,
                 Name = "Cola",
-                Price = 2,
+                Price = 2m,
                 Quantity = 0
             };
 
@@ -175,6 +182,10 @@ namespace VendingMachine.Test
                 Times.Never());
 
             Assert.AreEqual(0, product.Quantity);
+
+            repositoryMock.Verify(
+                x => x.Update(It.IsAny<Product>()),
+                Times.Never());
         }
 
         [TestMethod]
@@ -326,6 +337,10 @@ namespace VendingMachine.Test
                 Times.Never());
 
             Assert.AreEqual(5, product.Quantity);
+
+            repositoryMock.Verify(
+                x => x.Update(It.IsAny<Product>()),
+                Times.Never());
         }
 
         [TestMethod]
@@ -349,7 +364,7 @@ namespace VendingMachine.Test
         }
 
         [TestMethod]
-        public void HavingNullProduct_WhenBuyingProduct_ThenDoesNotProcessPayment()
+        public void HavingNonexistentProduct_WhenBuyingProduct_ThenDoesNotProcessPayment()
         {
             buyViewMock
                 .Setup(x => x.RequestProduct())
@@ -357,7 +372,7 @@ namespace VendingMachine.Test
 
             repositoryMock
                 .Setup(x => x.GetByColumn(99))
-                .Returns((Product)null);
+                .Throws(new InvalidColumnException());
 
             BuyUseCase useCase = CreateBuyUseCase();
 

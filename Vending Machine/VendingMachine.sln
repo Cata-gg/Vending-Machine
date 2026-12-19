@@ -1,11 +1,21 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.11.12328.437 stable
+VisualStudioVersion = 18.11.12328.437
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine", "VendingMachine\VendingMachine.csproj", "{49C206D2-9BD2-4B36-B7EE-425E9F4950AD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.Test", "VendingMachine.Test\VendingMachine.Test.csproj", "{AD8280D7-C514-47BB-9467-E20F485058F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.Business", "VendingMachine.Business\VendingMachine.Business.csproj", "{E978078B-9416-4D89-985F-D830BCAC26D0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.Presentation", "VendingMachine.Presentation\VendingMachine.Presentation.csproj", "{55C698EB-1B43-426D-B73A-65A86F0599B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.DataAccess.LiteDb", "VendingMachine.DataAccess.LiteDb\VendingMachine.DataAccess.LiteDb.csproj", "{CAD4BBA7-7670-443D-90A5-5E71245FF5C4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.DataAccess.MySql", "VendingMachine.DataAccess.MySql\VendingMachine.DataAccess.MySql.csproj", "{F36B8578-EEA1-4716-961F-3B1EE48D9B09}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VendingMachine.DataAccess.InMemory", "VendingMachine.DataAccess.InMemory\VendingMachine.DataAccess.InMemory.csproj", "{A8A5F063-2003-7B61-F6BF-0CAB9374D35A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +31,26 @@ Global
 		{AD8280D7-C514-47BB-9467-E20F485058F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AD8280D7-C514-47BB-9467-E20F485058F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AD8280D7-C514-47BB-9467-E20F485058F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E978078B-9416-4D89-985F-D830BCAC26D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E978078B-9416-4D89-985F-D830BCAC26D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E978078B-9416-4D89-985F-D830BCAC26D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E978078B-9416-4D89-985F-D830BCAC26D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55C698EB-1B43-426D-B73A-65A86F0599B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55C698EB-1B43-426D-B73A-65A86F0599B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55C698EB-1B43-426D-B73A-65A86F0599B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55C698EB-1B43-426D-B73A-65A86F0599B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CAD4BBA7-7670-443D-90A5-5E71245FF5C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAD4BBA7-7670-443D-90A5-5E71245FF5C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAD4BBA7-7670-443D-90A5-5E71245FF5C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAD4BBA7-7670-443D-90A5-5E71245FF5C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F36B8578-EEA1-4716-961F-3B1EE48D9B09}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F36B8578-EEA1-4716-961F-3B1EE48D9B09}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F36B8578-EEA1-4716-961F-3B1EE48D9B09}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F36B8578-EEA1-4716-961F-3B1EE48D9B09}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8A5F063-2003-7B61-F6BF-0CAB9374D35A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8A5F063-2003-7B61-F6BF-0CAB9374D35A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8A5F063-2003-7B61-F6BF-0CAB9374D35A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8A5F063-2003-7B61-F6BF-0CAB9374D35A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
